@@ -42,21 +42,21 @@
     CARD_SLIDE_START: 3.4,
     CARD_SLIDE_END: 4.45,
     TYPE_START: 4.55,
-    TYPE_END: 20.4,
-    HOLD_END: 26.2,
-    DISSOLVE_START: 26.2,
-    DISSOLVE_WAVE_END: 27.25,
-    COLUMNS_END: 28.3,
-    FUNNEL_END: 29.15,
-    BEAM_END: 29.95,
-    BUD_FORM_END: 30.65,
-    BLOOM_START: 30.65,
-    BLOOM_END: 35.3,
-    SCROLL_END: 35.3,
-    COMMENT1_START: 35.3,
-    COMMENT1_END: 36.05,
-    COMMENT2_START: 35.85,
-    COMMENT2_END: 37.05,
+    TYPE_END: 18.5,
+    HOLD_END: 20.5,
+    DISSOLVE_START: 20.5,
+    DISSOLVE_WAVE_END: 21.1,
+    COLUMNS_END: 21.65,
+    FUNNEL_END: 22.15,
+    BEAM_END: 22.6,
+    BUD_FORM_END: 23.0,
+    BLOOM_START: 23.0,
+    BLOOM_END: 26.6,
+    SCROLL_END: 26.6,
+    COMMENT1_START: 26.6,
+    COMMENT1_END: 27.3,
+    COMMENT2_START: 27.1,
+    COMMENT2_END: 28.2,
   };
 
   // ---------------------------------------------------------------------------
@@ -1152,11 +1152,11 @@
     "        draw_monospace(canvas, text, line_idx, fill=ink)",
     "",
     "def update_dissolve_field(particles, t: float):",
-    "    wave_y = lerp(1110.0, 20.0, smoothstep(26.2, 27.25, t))",
-    "    col_u = smoothstep(26.5, 28.2, t)",
-    "    funnel_u = smoothstep(28.3, 29.15, t)",
-    "    beam_u = smoothstep(29.15, 29.95, t)",
-    "    bud_u = smoothstep(29.95, 30.65, t)",
+    "    wave_y = lerp(1110.0, 20.0, smoothstep(20.5, 21.10, t))",
+    "    col_u = smoothstep(20.7, 21.65, t)",
+    "    funnel_u = smoothstep(21.65, 22.15, t)",
+    "    beam_u = smoothstep(22.15, 22.60, t)",
+    "    bud_u = smoothstep(22.60, 23.00, t)",
     "    for pt in particles:",
     "        if wave_y > pt.sy + pt.wave_offset:",
     "            continue",
@@ -1200,8 +1200,8 @@
     "def render_frame(frame_idx: int) -> np.ndarray:",
     "    t = frame_idx / FPS",
     "    top_img = render_scene_stage(t)",
-    "    hold = smoothstep(34.2, 35.8, t)",
-    "    bloom_gain = 1.0 + 0.30 * hold + 0.10 * math.sin((t - 35.3) * 1.85)",
+    "    hold = smoothstep(25.6, 27.0, t)",
+    "    bloom_gain = 1.0 + 0.30 * hold + 0.10 * math.sin((t - 26.6) * 1.85)",
     "    glow = gaussian_blur(top_img, radius=12) * (0.28 * bloom_gain)",
     "    composited_top = np.clip(top_img + glow, 0, 255).astype(np.uint8)",
     "    fade_edge = np.linspace(1.0, 0.0, 24, dtype=np.float32)[:, None, None]",
@@ -1210,18 +1210,18 @@
     "    # Assemble full 1080x1920 frame (exact 42/30 split + subtle bottom fade)",
     "    frame = np.zeros((1920, 1080, 3), dtype=np.uint8)",
     "    frame[:1120] = composited_top",
-    "    scroll_u = clamp(t / 35.3, 0.0, 1.0)",
+    "    scroll_u = clamp(t / 26.6, 0.0, 1.0)",
     "    scroll_ease = 1.0 - (1.0 - scroll_u) ** 1.65",
     "    scroll_y = int(round(START_SCROLL + scroll_ease * (END_SCROLL - START_SCROLL)))",
     "    code_view = slice_code_panel(scroll_y)",
     "",
     "    # Final poetic notes fading & typing once the rose is in full bloom",
-    "    if t >= 35.30:",
-    "        c1_alpha = smoothstep(35.30, 36.05, t)",
+    "    if t >= 26.60:",
+    "        c1_alpha = smoothstep(26.60, 27.30, t)",
     '        draw_comment(code_view, 2236, "# Some memories stay.", alpha=c1_alpha)',
-    "    if t >= 35.85:",
+    "    if t >= 27.10:",
     '        cue_text = "# take care, Putri."',
-    "        n_chars = int(clamp((t - 35.85) / 1.20, 0.0, 1.0) * len(cue_text))",
+    "        n_chars = int(clamp((t - 27.10) / 1.10, 0.0, 1.0) * len(cue_text))",
     "        draw_typed_comment(code_view, 2237, cue_text[:n_chars], cursor=True)",
     "    frame[1120:] = code_view",
     "    return frame",
@@ -1709,8 +1709,9 @@
     );
     const waveY = lerp(1110, 20, waveU);
 
+    const colStart = lerp(T.DISSOLVE_START, T.DISSOLVE_WAVE_END, 0.35);
     const colU = easeInOutCubic(
-      clamp((t - (T.DISSOLVE_START + 0.35)) / (T.COLUMNS_END - (T.DISSOLVE_START + 0.35)), 0, 1)
+      clamp((t - colStart) / (T.COLUMNS_END - colStart), 0, 1)
     );
     const funnelU = easeInOutCubic(
       clamp((t - T.COLUMNS_END) / (T.FUNNEL_END - T.COLUMNS_END), 0, 1)
@@ -1721,7 +1722,8 @@
     const budU = easeInOutCubic(
       clamp((t - T.BEAM_END) / (T.BUD_FORM_END - T.BEAM_END), 0, 1)
     );
-    const fadeOut = 1 - smoothstep(T.BUD_FORM_END - 0.25, T.BUD_FORM_END + 0.05, t);
+    const fadeOut =
+      1 - smoothstep(lerp(T.BEAM_END, T.BUD_FORM_END, 0.4), T.BUD_FORM_END + 0.04, t);
 
     glowCtx.clearRect(0, 0, glowCanvas.width, glowCanvas.height);
 
@@ -1871,11 +1873,17 @@
   // so front petals & leaflets cleanly occlude back layers and stem — exact match to zoom_rose.png!
   // ---------------------------------------------------------------------------
   function draw3DRoseAndStem(t) {
-    if (t < T.COLUMNS_END - 0.85) return;
+    const stemStart = lerp(T.DISSOLVE_WAVE_END, T.COLUMNS_END, 0.15);
+    if (t < stemStart) return;
 
-    const stemGrow = easeOutCubic(clamp((t - (T.COLUMNS_END - 0.8)) / 2.25, 0, 1));
-    const leafGrow = easeOutCubic(clamp((t - T.FUNNEL_END) / 1.45, 0, 1));
-    const budAlpha = smoothstep(T.BEAM_END + 0.15, T.BUD_FORM_END, t);
+    const stemGrow = easeOutCubic(
+      clamp((t - stemStart) / (T.BUD_FORM_END - stemStart), 0, 1)
+    );
+    const leafStart = lerp(T.COLUMNS_END, T.FUNNEL_END, 0.45);
+    const leafGrow = easeOutCubic(
+      clamp((t - leafStart) / (T.BLOOM_START + 0.35 - leafStart), 0, 1)
+    );
+    const budAlpha = smoothstep(lerp(T.BEAM_END, T.BUD_FORM_END, 0.25), T.BUD_FORM_END, t);
     const globalBloom = smoothstep(T.BLOOM_START, T.BLOOM_END, t);
 
     const aliveTime = Math.max(0, t - T.BLOOM_START);
