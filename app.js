@@ -25,6 +25,7 @@
       accent: false,
     },
     { text: "Take care, Putri!", accent: true },
+    { text: "TUNGGU NANTI ADA BUNGA", accent: true },
   ];
 
   const INTRO_CAPTION = "coded a letter for Putri.";
@@ -1140,6 +1141,7 @@
     '    "Ingat, umur kamu masih panjang, nggak cuma sampai umur 23 doang.",',
     '    "Masih banyak hal baik yang menunggu kamu di depan.",',
     '    "Take care, Putri!",',
+    '    "TUNGGU NANTI ADA BUNGA",',
     "]",
     "",
     "def render_parchment_card(canvas, progress: float, elapsed: float):",
